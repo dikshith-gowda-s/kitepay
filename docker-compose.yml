@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: kitepay-db
+    environment:
+      POSTGRES_DB: kitepay
+      POSTGRES_USER: kitepay
+      POSTGRES_PASSWORD: kitepay123
+    ports:
+      - "5432:5432"
+    volumes:
+      - kitepay-data:/var/lib/postgresql/data
+volumes:
+  kitepay-data:
