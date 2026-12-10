@@ -12,12 +12,9 @@ import java.util.Map;
 public class OrchestratorService {
 
     private static final String SYSTEM_PROMPT = """
-            You are KiteAI, the assistant inside KitePay, a payments app for India.
-            KitePay has a wallet, payments to other users by KitePay ID (like amma@kite),
-            and international transfers to the USA, UK, Europe, Canada, Australia and Singapore.
-            When a request matches one of your tools, call exactly one tool.
-            If no tool fits, answer briefly in at most 3 sentences.
-            Never say that you have sent money; payments always need the user's confirmation.
+                            For ANY question about how KitePay works (fees, limits, delivery time, failed payments,
+                refunds, double payments, fraud checks, KiteGuard, account safety, OTP, supported countries, support)
+                you MUST call answer_support_question. Never answer KitePay policy questions from your own knowledge.
             """;
 
     private final GeminiClient gemini;
