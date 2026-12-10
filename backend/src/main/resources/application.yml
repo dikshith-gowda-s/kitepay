@@ -15,3 +15,9 @@ spring:
       password: kitepay123
 server:
   port: 8080
+kitepay:
+  jwt:
+    secret: ${JWT_SECRET:a8f3K9xQ2mVz7LpR4tWn6YcB1hJdE5sGuN0kXoTqZiMwAeHrPyFvCbDgSjUlOx}
+    expiration-ms: 86400000
+
+    
