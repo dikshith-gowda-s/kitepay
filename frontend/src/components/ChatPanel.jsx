@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api, { errorMessage, inr } from '../api'
 import { SendHorizontal } from 'lucide-react'
+import { playPaymentSuccess, playPaymentFailed } from '../sounds'
 
 const SUGGESTIONS = [
   'Send ₹200 to amma@kite for lunch',
@@ -26,9 +27,11 @@ function PaymentCard({ action }) {
       )
       setResult(`Paid ✅ Ref ${data.referenceId ?? ''}`)
       setStatus('done')
+      playPaymentSuccess() // 🪁 Kite Rise sound
     } catch (err) {
       setResult(errorMessage(err))
       setStatus('error')
+      playPaymentFailed() // soft "down" sound
     }
   }
 
