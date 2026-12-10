@@ -14,7 +14,7 @@ public class OrchestratorService {
     private static final String SYSTEM_PROMPT = """
                             For ANY question about how KitePay works (fees, limits, delivery time, failed payments,
                 refunds, double payments, fraud checks, KiteGuard, account safety, OTP, supported countries, support)
-                you MUST call answer_support_question. Never answer KitePay policy questions from your own knowledge.
+                you MUST call answer_support_question. Never answer KitePay policy questions from your own knowledge../mvnw spring-boot:run
             """;
 
     private final GeminiClient gemini;
