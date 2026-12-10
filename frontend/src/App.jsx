@@ -8,6 +8,7 @@ import Abroad from './pages/Abroad'
 import Track from './pages/Track'
 import History from './pages/History'
 import KiteAI from './pages/KiteAI'
+import KiteAIWidget from './components/KiteAIWidget'
 
 function Protected({ children }) {
   const { user, loading } = useAuth()
@@ -29,6 +30,7 @@ export default function App() {
         <Route path="/ai" element={<Protected><KiteAI /></Protected>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+                <KiteAIWidget />
     </div>
   )
 }
