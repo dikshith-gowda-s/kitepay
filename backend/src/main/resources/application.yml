@@ -19,5 +19,7 @@ kitepay:
   jwt:
     secret: ${JWT_SECRET:a8f3K9xQ2mVz7LpR4tWn6YcB1hJdE5sGuN0kXoTqZiMwAeHrPyFvCbDgSjUlOx}
     expiration-ms: 86400000
-
-    
+  ai:
+    gemini:
+      api-key: ${GEMINI_API_KEY:}
+      model: ${GEMINI_MODEL:gemini-3.5-flash-lite}

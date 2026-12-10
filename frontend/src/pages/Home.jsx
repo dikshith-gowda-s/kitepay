@@ -58,6 +58,13 @@ export default function Home() {
           {txns.map((t) => <TxnRow key={t.referenceId} t={t} />)}
         </ul>
       </section>
+            <Link to="/ai" className="flex items-center gap-3 rounded-2xl border border-teal/30 bg-card p-4">
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal font-bold text-ink">AI</span>
+        <span className="flex-1">
+          <span className="block font-semibold">Ask KiteAI</span>
+          <span className="block text-sm text-muted">“Send ₹200 to amma@kite for lunch”</span>
+        </span>
+      </Link>
     </div>
   )
 }

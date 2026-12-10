@@ -7,6 +7,7 @@ import Send from './pages/Send'
 import Abroad from './pages/Abroad'
 import Track from './pages/Track'
 import History from './pages/History'
+import KiteAI from './pages/KiteAI'
 
 function Protected({ children }) {
   const { user, loading } = useAuth()
@@ -25,6 +26,7 @@ export default function App() {
         <Route path="/abroad" element={<Protected><Abroad /></Protected>} />
         <Route path="/track/:ref" element={<Protected><Track /></Protected>} />
         <Route path="/history" element={<Protected><History /></Protected>} />
+        <Route path="/ai" element={<Protected><KiteAI /></Protected>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </div>
