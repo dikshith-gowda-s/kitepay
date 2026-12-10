@@ -3,6 +3,10 @@ import { useAuth } from './AuthContext'
 import Login from './pages/Login'
 import Signup from './pages/Signup'
 import Home from './pages/Home'
+import Send from './pages/Send'
+import Abroad from './pages/Abroad'
+import Track from './pages/Track'
+import History from './pages/History'
 
 function Protected({ children }) {
   const { user, loading } = useAuth()
@@ -17,6 +21,10 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
         <Route path="/" element={<Protected><Home /></Protected>} />
+        <Route path="/send" element={<Protected><Send /></Protected>} />
+        <Route path="/abroad" element={<Protected><Abroad /></Protected>} />
+        <Route path="/track/:ref" element={<Protected><Track /></Protected>} />
+        <Route path="/history" element={<Protected><History /></Protected>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </div>

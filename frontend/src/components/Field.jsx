@@ -1,13 +1,11 @@
-export default function Field({ label, type = 'text', value, onChange, placeholder }) {
+export default function Field({ label, onChange, required = true, ...rest }) {
   return (
     <label className="block">
       <span className="mb-1 block text-sm text-muted">{label}</span>
       <input
-        type={type}
-        value={value}
-        placeholder={placeholder}
+        {...rest}
+        required={required}
         onChange={(e) => onChange(e.target.value)}
-        required
         className="h-12 w-full rounded-xl border border-card2 bg-card px-4 outline-none focus:border-teal"
       />
     </label>

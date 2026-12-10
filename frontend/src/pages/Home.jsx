@@ -13,10 +13,11 @@ function Action({ to, label, accent }) {
 }
 
 export default function Home() {
-  const { user, logout } = useAuth()
+  const { user, logout, refreshUser } = useAuth()
   const [txns, setTxns] = useState([])
 
   useEffect(() => {
+    refreshUser()
     api.get('/transactions').then((res) => setTxns(res.data.slice(0, 5)))
   }, [])
 
@@ -27,9 +28,12 @@ export default function Home() {
           <p className="text-sm text-muted">Hello,</p>
           <h1 className="text-xl font-semibold">{user.fullName}</h1>
         </div>
-        <button onClick={logout} title="Log out" className="h-11 w-11 rounded-full bg-kite font-bold text-ink">
-          {user.fullName[0]}
-        </button>
+        <div className="flex items-center gap-2">
+          <button onClick={logout} className="rounded-full px-3 py-2 text-sm text-muted hover:bg-card">Log out</button>
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-kite font-bold text-ink">
+            {user.fullName[0]}
+          </span>
+        </div>
       </header>
 
       <section className="rounded-2xl bg-card p-5">
@@ -45,7 +49,10 @@ export default function Home() {
       </section>
 
       <section>
-        <h2 className="mb-3 font-semibold">Recent activity</h2>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="font-semibold">Recent activity</h2>
+          <Link to="/history" className="text-sm text-teal">See all</Link>
+        </div>
         {txns.length === 0 && <p className="text-sm text-muted">No transactions yet.</p>}
         <ul className="space-y-2">
           {txns.map((t) => <TxnRow key={t.referenceId} t={t} />)}
