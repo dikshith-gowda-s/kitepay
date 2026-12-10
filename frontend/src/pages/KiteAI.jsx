@@ -128,6 +128,17 @@ export default function KiteAI() {
                   {m.action?.type === 'SOURCES' && (
                     <p className="mt-2 text-xs text-muted">📚 Sources: {m.action.titles.join(' · ')}</p>
                   )}
+                                    {m.action?.type === 'FEEDBACK' && (
+                    <div className="mt-3 flex flex-wrap gap-2 text-xs">
+                      <span className="rounded-full bg-card2 px-2 py-1">Ticket #{m.action.ticketId}</span>
+                      <span className={`rounded-full px-2 py-1 ${m.action.sentiment === 'NEGATIVE' ? 'bg-red-500/20 text-red-300' : m.action.sentiment === 'POSITIVE' ? 'bg-teal/20 text-teal' : 'bg-card2'}`}>
+                        {m.action.sentiment}
+                      </span>
+                      <span className="rounded-full bg-card2 px-2 py-1">Urgency: {m.action.urgency}</span>
+                      <span className="rounded-full bg-card2 px-2 py-1">{m.action.category}</span>
+                      {m.action.priority && <span className="rounded-full bg-kite px-2 py-1 font-semibold text-ink">🚨 PRIORITY</span>}
+                    </div>
+                  )}
                 </div>
               </div>
             )

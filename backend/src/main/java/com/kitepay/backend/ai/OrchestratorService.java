@@ -15,6 +15,7 @@ public class OrchestratorService {
                             For ANY question about how KitePay works (fees, limits, delivery time, failed payments,
                 refunds, double payments, fraud checks, KiteGuard, account safety, OTP, supported countries, support)
                 you MUST call answer_support_question. Never answer KitePay policy questions from your own knowledge../mvnw spring-boot:run
+                            If the user complains, is unhappy, reports a problem with their own payment, or gives feedback or praise, call report_issue.
             """;
 
     private final GeminiClient gemini;
