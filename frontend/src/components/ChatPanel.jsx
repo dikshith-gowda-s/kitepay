@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api, { errorMessage, inr } from '../api'
+import { SendHorizontal } from 'lucide-react'
 
 const SUGGESTIONS = [
   'Send ₹200 to amma@kite for lunch',
@@ -190,7 +191,7 @@ export default function ChatPanel() {
           aria-label="Send"
           className="grid h-12 w-12 place-items-center rounded-full bg-teal text-lg font-bold text-ink disabled:opacity-50"
         >
-          ➤
+          <SendHorizontal size={20} />
         </button>
       </form>
     </div>

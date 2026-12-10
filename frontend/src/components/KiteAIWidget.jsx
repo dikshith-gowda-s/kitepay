@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { Sparkles, Maximize2, X } from 'lucide-react'
 import ChatPanel from './ChatPanel'
 
-// Don't show the bubble on these pages
 const HIDDEN_ON = ['/login', '/signup', '/ai']
 
 export default function KiteAIWidget() {
@@ -10,7 +10,6 @@ export default function KiteAIWidget() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
 
-  // Press Escape to close
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && setOpen(false)
     window.addEventListener('keydown', onKey)
@@ -21,7 +20,6 @@ export default function KiteAIWidget() {
 
   return (
     <>
-      {/* Chat panel: full screen on phones, floating card on laptops */}
       <div
         role="dialog"
         aria-label="KiteAI assistant"
@@ -30,7 +28,9 @@ export default function KiteAIWidget() {
           ${open ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'}`}
       >
         <header className="flex items-center gap-3 bg-card px-4 pt-3 pb-2">
-          <div className="grid h-10 w-10 place-items-center rounded-full bg-teal text-xl">🪁</div>
+          <div className="grid h-10 w-10 place-items-center rounded-full bg-teal text-ink">
+            <Sparkles size={20} />
+          </div>
           <div className="flex-1">
             <p className="font-semibold">KiteAI</p>
             <p className="flex items-center gap-1.5 text-xs text-muted">
@@ -46,14 +46,14 @@ export default function KiteAIWidget() {
             aria-label="Open full screen"
             className="rounded-full p-2 text-muted hover:bg-card2 hover:text-white"
           >
-            ⤢
+            <Maximize2 size={18} />
           </button>
           <button
             onClick={() => setOpen(false)}
             aria-label="Close"
             className="rounded-full p-2 text-muted hover:bg-card2 hover:text-white"
           >
-            ✕
+            <X size={20} />
           </button>
         </header>
         <p className="border-b border-card2 bg-card px-4 pb-3 text-[11px] leading-snug text-muted">
@@ -64,14 +64,13 @@ export default function KiteAIWidget() {
         </div>
       </div>
 
-      {/* Floating round button */}
       <button
         onClick={() => setOpen((o) => !o)}
         aria-label={open ? 'Close KiteAI' : 'Open KiteAI'}
-        className={`fixed bottom-6 right-6 z-50 h-14 w-14 place-items-center rounded-full bg-teal text-2xl text-ink shadow-lg shadow-teal/30 transition hover:scale-105
+        className={`fixed bottom-6 right-6 z-50 h-14 w-14 place-items-center rounded-full bg-teal text-ink shadow-lg shadow-teal/30 transition hover:scale-105
           ${open ? 'hidden sm:grid' : 'grid'}`}
       >
-        {open ? '✕' : '🪁'}
+        {open ? <X size={26} /> : <Sparkles size={26} />}
         {!open && (
           <span className="absolute -right-0.5 -top-0.5 h-3.5 w-3.5 rounded-full border-2 border-ink bg-kite" />
         )}
