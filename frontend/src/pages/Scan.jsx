@@ -8,14 +8,18 @@ import SuccessScreen from '../components/SuccessScreen'
 import { playPaymentFailed } from '../sounds'
 
 /**
- * Understands 2 kinds of payment QR:
- *  - KitePay: "kitepay://pay?to=amma@kite&name=Amma%20Gowda" (or plain "amma@kite")
- *  - UPI (shops, GPay/PhonePe/Paytm): "upi://pay?pa=shop@okaxis&pn=Sri%20Sai%20Stores&am=120"
+ * Understands 3 kinds of QR:
+ *  - KitePay pay:     "kitepay://pay?to=amma@kite&name=Amma%20Gowda" (or plain "amma@kite")
+ *  - KitePay receipt: "kitepay://verify?r=...&a=...&t=...&s=..."  (🔏 Proof-of-Pay)
+ *  - UPI (shops):     "upi://pay?pa=shop@okaxis&pn=Sri%20Sai%20Stores&am=120"
  */
 function parseQr(text) {
   const raw = text.trim()
   try {
     const url = new URL(raw)
+    if (url.protocol === 'kitepay:' && url.hostname === 'verify') {
+      return { kind: 'verify', raw }
+    }
     if (url.protocol === 'kitepay:' && url.searchParams.get('to')) {
       return { kind: 'kitepay', to: url.searchParams.get('to').toLowerCase(), name: url.searchParams.get('name') }
     }
@@ -101,10 +105,17 @@ export default function Scan() {
   const [paid, setPaid] = useState(null)
   const [idemKey] = useState(() => crypto.randomUUID())
 
-  const onResult = useCallback((t) => {
-    setError('')
-    setTarget(t)
-  }, [])
+  const onResult = useCallback(
+    (t) => {
+      setError('')
+      if (t.kind === 'verify') {
+        navigate(`/verify?p=${encodeURIComponent(t.raw)}`) // 🔏 Proof-of-Pay check
+        return
+      }
+      setTarget(t)
+    },
+    [navigate]
+  )
   const onError = useCallback((msg) => setError(msg), [])
 
   async function onFile(e) {
@@ -259,7 +270,7 @@ export default function Scan() {
       <PageHeader title="Scan & Pay" />
       <Camera onResult={onResult} onError={onError} />
       <p className="mt-3 flex items-center justify-center gap-1.5 text-sm text-muted">
-        <ScanLine size={16} /> Scan a KitePay or UPI QR code
+        <ScanLine size={16} /> Scan a KitePay, UPI or receipt QR
       </p>
 
       {error && <p className="mt-4 rounded-2xl bg-red-500/10 p-4 text-sm text-red-400">{error}</p>}

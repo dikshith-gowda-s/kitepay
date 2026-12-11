@@ -16,6 +16,9 @@ import KiteAIWidget from './components/KiteAIWidget'
 import BottomNav from './components/BottomNav'
 import Banks from './pages/Banks'
 import AutoPay from './pages/AutoPay'
+import Receipt from './pages/Receipt'
+import Verify from './pages/Verify'
+import PinGate from './components/PinGate'
 
 initTheme() // 🌅🌌 apply Day/Night sky before the first screen paints
 
@@ -47,10 +50,13 @@ export default function App() {
         <Route path="/scan" element={<Protected><Scan /></Protected>} />
         <Route path="/banks" element={<Protected><Banks /></Protected>} />
         <Route path="/autopay" element={<Protected><AutoPay /></Protected>} />
+        <Route path="/receipt/:ref" element={<Protected><Receipt /></Protected>} />
+        <Route path="/verify" element={<Protected><Verify /></Protected>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       {showNav && <BottomNav />}
       <KiteAIWidget />
+            <PinGate />
     </div>
   )
 }
