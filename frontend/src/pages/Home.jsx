@@ -9,6 +9,7 @@ import { useAuth } from '../AuthContext'
 import Kite from '../components/Kite'
 import SkyCard from '../components/SkyCard'
 import ThemeToggle from '../components/ThemeToggle'
+import VoiceButton from '../components/VoiceButton'
 
 /** Signature KitePay shape: a kite-diamond tile */
 function DiamondAction({ to, label, icon: Icon, accent }) {
@@ -129,6 +130,7 @@ export default function Home() {
           aria-label="Ask KiteAI"
           className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted"
         />
+         <VoiceButton onText={askKiteAI} onInterim={setAsk} />
         <button aria-label="Ask" className="flex h-10 w-10 items-center justify-center rounded-full bg-teal text-ink">
           <ArrowUp size={18} />
         </button>

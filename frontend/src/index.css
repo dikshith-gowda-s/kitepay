@@ -60,3 +60,27 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .kite-float, .twinkle, .cloud-drift, .cloud-drift-slow { animation: none; }
 }
+/* 🎉 Payment success */
+@keyframes kite-fly {
+  0% { transform: translateY(70vh) scale(0.5) rotate(-25deg); opacity: 0; }
+  15% { opacity: 1; }
+  70% { transform: translateY(-4vh) scale(1.05) rotate(8deg); }
+  100% { transform: translateY(0) scale(1) rotate(0); }
+}
+.kite-fly { animation: kite-fly 1.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@keyframes confetti-fall {
+  0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(110vh) rotate(720deg); opacity: 0.8; }
+}
+.confetti { animation: confetti-fall 2.8s ease-in forwards; }
+
+@keyframes pop-in {
+  0% { transform: scale(0.85); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.pop-in { animation: pop-in 0.45s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .kite-fly, .confetti, .pop-in { animation: none; }
+}

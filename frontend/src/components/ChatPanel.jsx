@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api, { errorMessage, inr } from '../api'
 import { SendHorizontal } from 'lucide-react'
-import { playPaymentSuccess, playPaymentFailed } from '../sounds'
+import { playPaymentFailed } from '../sounds'
+import SuccessScreen from './SuccessScreen'
+import VoiceButton from './VoiceButton'
 
 const SUGGESTIONS = [
   'Send ₹200 to amma@kite for lunch',
@@ -14,6 +16,7 @@ const SUGGESTIONS = [
 function PaymentCard({ action }) {
   const [status, setStatus] = useState('idle')
   const [result, setResult] = useState('')
+  const [celebrate, setCelebrate] = useState(null)
   const to = action.toKitepayId ?? action.kitepayId ?? action.to
   const name = action.receiverName ?? action.name ?? action.fullName ?? to
 
@@ -27,11 +30,11 @@ function PaymentCard({ action }) {
       )
       setResult(`Paid ✅ Ref ${data.referenceId ?? ''}`)
       setStatus('done')
-      playPaymentSuccess() // 🪁 Kite Rise sound
+      setCelebrate({ refId: data.referenceId }) // 🎉 SuccessScreen plays the Kite Rise sound
     } catch (err) {
       setResult(errorMessage(err))
       setStatus('error')
-      playPaymentFailed() // soft "down" sound
+      playPaymentFailed()
     }
   }
 
@@ -54,6 +57,17 @@ function PaymentCard({ action }) {
         >
           {status === 'sending' ? 'Paying…' : 'Confirm & Pay'}
         </button>
+      )}
+
+      {celebrate && (
+        <SuccessScreen
+          amount={action.amount}
+          name={name}
+          to={to}
+          refId={celebrate.refId}
+          note={action.note}
+          onDone={() => setCelebrate(null)}
+        />
       )}
     </div>
   )
@@ -106,7 +120,7 @@ export default function ChatPanel({ initialMessage }) {
     {
       role: 'ai',
       agent: 'KiteAI',
-      text: 'Hi! 👋 I can pay people, explain your spending, check exchange rates and answer questions about KitePay. How can I help?',
+      text: 'Hi! 👋 I can pay people, explain your spending, check exchange rates and answer questions about KitePay. Type, or tap 🎤 and just say it.',
     },
   ])
 
@@ -115,6 +129,7 @@ export default function ChatPanel({ initialMessage }) {
     const el = scrollRef.current
     if (el) el.scrollTop = el.scrollHeight
   }, [messages, busy])
+
   // If we arrived with a question (from the Home AI bar or "Your crew"), send it once
   const sentInitial = useRef(false)
   useEffect(() => {
@@ -123,6 +138,7 @@ export default function ChatPanel({ initialMessage }) {
       send(initialMessage)
     }
   }, [initialMessage])
+
   async function send(text) {
     const message = (text ?? input).trim()
     if (!message || busy) return
@@ -151,7 +167,7 @@ export default function ChatPanel({ initialMessage }) {
           ) : (
             <div key={i} className="max-w-[88%]">
               <p className="mb-1 text-xs text-muted">{m.agent}</p>
-              <div className="whitespace-pre-line rounded-2xl rounded-bl-md bg-card px-4 py-3">
+              <div className="whitespace-pre-line rounded-2xl rounded-bl-md bg-card px-4 py-3 shadow-sm">
                 {m.text}
                 <ActionExtras action={m.action} navigate={navigate} />
               </div>
@@ -167,7 +183,7 @@ export default function ChatPanel({ initialMessage }) {
           </div>
         )}
 
-        {messages.length === 1 && (
+        {messages.length === 1 && !initialMessage && (
           <div className="flex flex-wrap gap-2">
             {SUGGESTIONS.map((s) => (
               <button
@@ -187,15 +203,18 @@ export default function ChatPanel({ initialMessage }) {
           e.preventDefault()
           send()
         }}
-        className="flex gap-2 border-t border-card2 p-3"
+        className="flex items-center gap-2 border-t border-card2 p-3"
       >
-        <input
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Ask or tell KiteAI to pay…"
-          aria-label="Message KiteAI"
-          className="h-12 min-w-0 flex-1 rounded-full bg-card px-4 outline-none focus:ring-1 focus:ring-teal"
-        />
+        <div className="flex h-12 min-w-0 flex-1 items-center rounded-full bg-card pr-1 pl-4 shadow-sm focus-within:ring-1 focus-within:ring-teal">
+          <input
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Ask or tell KiteAI to pay…"
+            aria-label="Message KiteAI"
+            className="h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted"
+          />
+          <VoiceButton onText={(t) => send(t)} onInterim={setInput} />
+        </div>
         <button
           disabled={busy}
           aria-label="Send"
