@@ -167,7 +167,7 @@ Open **http://localhost:5173** 🪁
 
 **Dikshith Gowda S** · Bengaluru, India
 
-[GitHub](https://github.com/dikshith-gowda-s) · LinkedIn: *add your link here*
+[GitHub](https://github.com/dikshith-gowda-s) · [LinkedIn](https://www.linkedin.com/in/dikshith-gowda-s-59527436a/)
 
 <div align="center">
 
