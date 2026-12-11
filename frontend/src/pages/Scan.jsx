@@ -1,24 +1,35 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Html5Qrcode } from 'html5-qrcode'
-import { ImageUp, ShieldCheck, ScanLine } from 'lucide-react'
+import { ImageUp, ShieldCheck, ScanLine, Store, Info, ExternalLink } from 'lucide-react'
 import api, { errorMessage, inr } from '../api'
 import PageHeader from '../components/PageHeader'
 import SuccessScreen from '../components/SuccessScreen'
 import { playPaymentFailed } from '../sounds'
 
-/** Read a KitePay QR: "kitepay://pay?to=amma@kite&name=Amma%20Gowda", or a plain "amma@kite" */
-function parseKitePayQr(text) {
+/**
+ * Understands 2 kinds of payment QR:
+ *  - KitePay: "kitepay://pay?to=amma@kite&name=Amma%20Gowda" (or plain "amma@kite")
+ *  - UPI (shops, GPay/PhonePe/Paytm): "upi://pay?pa=shop@okaxis&pn=Sri%20Sai%20Stores&am=120"
+ */
+function parseQr(text) {
+  const raw = text.trim()
   try {
-    const url = new URL(text)
+    const url = new URL(raw)
     if (url.protocol === 'kitepay:' && url.searchParams.get('to')) {
-      return { to: url.searchParams.get('to').toLowerCase(), name: url.searchParams.get('name') }
+      return { kind: 'kitepay', to: url.searchParams.get('to').toLowerCase(), name: url.searchParams.get('name') }
+    }
+    if (url.protocol === 'upi:') {
+      const p = url.searchParams
+      const vpa = p.get('pa')
+      if (!vpa) return null
+      return { kind: 'upi', vpa, name: p.get('pn') || vpa, amount: p.get('am'), note: p.get('tn'), raw }
     }
   } catch {
     /* not a URL */
   }
-  const id = text.trim().toLowerCase()
-  if (/^[a-z0-9._-]+@kite$/.test(id)) return { to: id, name: null }
+  const id = raw.toLowerCase()
+  if (/^[a-z0-9._-]+@kite$/.test(id)) return { kind: 'kitepay', to: id, name: null }
   return null
 }
 
@@ -33,18 +44,18 @@ function Camera({ onResult, onError }) {
       scanner = new Html5Qrcode('qr-reader')
       const onScan = (text) => {
         if (done) return
-        const target = parseKitePayQr(text)
-        if (!target) {
-          onError("That QR isn't a KitePay code.")
+        const result = parseQr(text)
+        if (!result) {
+          onError("This QR isn't a payment code.")
           return
         }
         done = true
         scanner.stop().catch(() => {}).finally(() => {
           running = false
-          onResult(target)
+          onResult(result)
         })
       }
-      const config = { fps: 10, qrbox: { width: 220, height: 220 } }
+      const config = { fps: 10 } // no qrbox: scan the whole camera view
       try {
         await scanner.start({ facingMode: 'environment' }, config, onScan, () => {})
         running = true
@@ -81,7 +92,7 @@ function Camera({ onResult, onError }) {
 
 export default function Scan() {
   const navigate = useNavigate()
-  const [target, setTarget] = useState(null) // { to, name }
+  const [target, setTarget] = useState(null) // { kind: 'kitepay' | 'upi', ... }
   const [error, setError] = useState('')
   const [manualId, setManualId] = useState('')
   const [amount, setAmount] = useState('')
@@ -104,8 +115,8 @@ export default function Scan() {
       const fileScanner = new Html5Qrcode('qr-file')
       const text = await fileScanner.scanFile(file, false)
       fileScanner.clear()
-      const t = parseKitePayQr(text)
-      t ? onResult(t) : setError("That QR isn't a KitePay code.")
+      const t = parseQr(text)
+      t ? onResult(t) : setError("This QR isn't a payment code.")
     } catch {
       setError("Couldn't find a QR code in that image.")
     }
@@ -113,7 +124,7 @@ export default function Scan() {
 
   function useManual(e) {
     e.preventDefault()
-    const t = parseKitePayQr(manualId)
+    const t = parseQr(manualId)
     t ? onResult(t) : setError('Enter a KitePay ID like amma@kite')
   }
 
@@ -136,14 +147,12 @@ export default function Scan() {
     }
   }
 
-  const name = target?.name || target?.to
-
   // ✅ Paid: 🎉 celebration
   if (paid) {
     return (
       <SuccessScreen
         amount={amount}
-        name={name}
+        name={target.name || target.to}
         to={target.to}
         refId={paid.referenceId}
         note={note}
@@ -152,8 +161,47 @@ export default function Scan() {
     )
   }
 
-  // 💸 Pay the scanned person
-  if (target) {
+  // 🏪 A UPI shop QR: show the details and hand off to a UPI app
+  if (target?.kind === 'upi') {
+    return (
+      <div className="px-4 pb-10">
+        <PageHeader title="UPI shop QR" onBack={() => setTarget(null)} />
+        <div className="mt-2 flex flex-col items-center gap-2 rounded-3xl bg-card p-6 text-center shadow-sm">
+          <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-kite/20 text-kite">
+            <Store size={28} />
+          </span>
+          <p className="mt-2 text-lg font-semibold">{target.name}</p>
+          <p className="text-sm text-muted">{target.vpa}</p>
+          {target.amount && <p className="mt-2 text-3xl font-bold">{inr(target.amount)}</p>}
+          {target.note && <p className="text-sm text-muted">“{target.note}”</p>}
+        </div>
+
+        <div className="mt-4 flex gap-3 rounded-2xl bg-kite/10 p-4 text-sm leading-relaxed">
+          <Info size={18} className="mt-0.5 shrink-0 text-kite" />
+          <p>
+            This is a <b>UPI</b> QR. KitePay is a demo wallet, so it can't send real money over UPI yet (that needs an
+            NPCI licence). You can pay this shop in your UPI app, with the details already filled in.
+          </p>
+        </div>
+
+        <a
+          href={target.raw}
+          className="mt-5 flex h-14 items-center justify-center gap-2 rounded-full bg-teal text-lg font-semibold text-ink"
+        >
+          <ExternalLink size={20} /> Open in UPI app
+        </a>
+        <p className="mt-2 text-center text-xs text-muted">Works on phones with GPay, PhonePe, Paytm or BHIM installed</p>
+
+        <button onClick={() => setTarget(null)} className="mt-4 h-12 w-full rounded-full bg-card font-medium shadow-sm hover:bg-card2">
+          Scan again
+        </button>
+      </div>
+    )
+  }
+
+  // 💸 A KitePay QR: pay instantly
+  if (target?.kind === 'kitepay') {
+    const name = target.name || target.to
     return (
       <div className="px-4 pb-10">
         <PageHeader title="Pay" onBack={() => setTarget(null)} />
@@ -211,7 +259,7 @@ export default function Scan() {
       <PageHeader title="Scan & Pay" />
       <Camera onResult={onResult} onError={onError} />
       <p className="mt-3 flex items-center justify-center gap-1.5 text-sm text-muted">
-        <ScanLine size={16} /> Point at a KitePay QR code
+        <ScanLine size={16} /> Scan a KitePay or UPI QR code
       </p>
 
       {error && <p className="mt-4 rounded-2xl bg-red-500/10 p-4 text-sm text-red-400">{error}</p>}

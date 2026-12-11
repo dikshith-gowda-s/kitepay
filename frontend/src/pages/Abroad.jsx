@@ -5,6 +5,8 @@ import { useAuth } from '../AuthContext'
 import Field from '../components/Field'
 import PageHeader from '../components/PageHeader'
 import Row from '../components/Row'
+import SuccessScreen from '../components/SuccessScreen'
+import { playPaymentFailed } from '../sounds'
 
 const DESTINATIONS = [
   { currency: 'USD', country: 'US', label: 'USA' },
@@ -28,15 +30,17 @@ export default function Abroad() {
   const [speed, setSpeed] = useState('EXPRESS')
   const [quote, setQuote] = useState(null)
   const [quoteError, setQuoteError] = useState('')
-  const [step, setStep] = useState('amount')           // amount | recipient
+  const [step, setStep] = useState('amount') // amount | recipient | done
   const [recipient, setRecipient] = useState({ recipientName: '', recipientBank: '', accountNumber: '', purpose: PURPOSES[0] })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [sent, setSent] = useState(null)
   const [idemKey] = useState(() => crypto.randomUUID())
   const setR = (key) => (v) => setRecipient({ ...recipient, [key]: v })
 
   // Get a fresh live quote 400 ms after the user stops typing (debounce)
   useEffect(() => {
+    if (step === 'done') return
     setQuote(null)
     setQuoteError('')
     const value = Number(amount)
@@ -45,7 +49,8 @@ export default function Abroad() {
       return
     }
     const timer = setTimeout(() => {
-      api.get('/international/quote', { params: { currency: dest.currency, amount: value, speed } })
+      api
+        .get('/international/quote', { params: { currency: dest.currency, amount: value, speed } })
         .then((res) => setQuote(res.data))
         .catch((err) => setQuoteError(errorMessage(err)))
     }, 400)
@@ -64,13 +69,31 @@ export default function Abroad() {
         { toCurrency: dest.currency, amount: Number(amount), speed, recipientCountry: dest.country, ...recipient },
         { headers: { 'Idempotency-Key': idemKey } }
       )
+      setSent({ referenceId: data.referenceId, receive: `${quote.receiveAmount} ${dest.currency}`, total: quote.totalDebit })
+      setStep('done')
       refreshUser()
-      navigate(`/track/${data.referenceId}`)
     } catch (err) {
       setError(errorMessage(err))
+      playPaymentFailed()
     } finally {
       setBusy(false)
     }
+  }
+
+  // 🎉 Sent: celebrate, then track
+  if (step === 'done') {
+    return (
+      <SuccessScreen
+        title="Transfer started 🌍"
+        amount={sent.total}
+        name={recipient.recipientName}
+        to={`${sent.receive} · ${dest.label}`}
+        refId={sent.referenceId}
+        note={recipient.purpose}
+        doneLabel="Track transfer"
+        onDone={() => navigate(`/track/${sent.referenceId}`)}
+      />
+    )
   }
 
   if (step === 'recipient') {
@@ -90,11 +113,13 @@ export default function Abroad() {
             onChange={(e) => setR('purpose')(e.target.value)}
             className="h-12 w-full rounded-xl border border-card2 bg-card px-4 outline-none focus:border-teal"
           >
-            {PURPOSES.map((p) => <option key={p}>{p}</option>)}
+            {PURPOSES.map((p) => (
+              <option key={p}>{p}</option>
+            ))}
           </select>
         </label>
-        <p className="rounded-xl bg-teal/10 px-3 py-2 text-sm text-teal">KiteGuard checks every transfer for fraud.</p>
-        {error && <p className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-300">{error}</p>}
+        <p className="rounded-xl bg-teal/10 px-3 py-2 text-sm text-teal">🛡️ KiteGuard checks every transfer for fraud.</p>
+        {error && <p className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-400">{error}</p>}
         <button disabled={busy} className="h-12 w-full rounded-full bg-teal font-semibold text-ink disabled:opacity-60">
           {busy ? 'Sending…' : `Pay ${inr(quote.totalDebit)}`}
         </button>
@@ -113,7 +138,9 @@ export default function Abroad() {
             <button
               key={d.currency}
               onClick={() => setDest(d)}
-              className={`rounded-full px-4 py-2 text-sm ${dest.currency === d.currency ? 'bg-kite/20 font-semibold text-kite' : 'bg-card text-gray-300'}`}
+              className={`rounded-full px-4 py-2 text-sm ${
+                dest.currency === d.currency ? 'bg-kite/20 font-semibold text-kite' : 'bg-card text-muted shadow-sm'
+              }`}
             >
               {d.label} · {d.currency}
             </button>
@@ -121,7 +148,7 @@ export default function Abroad() {
         </div>
       </div>
 
-      <section className="overflow-hidden rounded-2xl bg-card">
+      <section className="overflow-hidden rounded-2xl bg-card shadow-sm">
         <label className="block p-4">
           <span className="text-sm text-muted">You send (INR)</span>
           <input
@@ -146,7 +173,7 @@ export default function Abroad() {
           <button
             key={value}
             onClick={() => setSpeed(value)}
-            className={`rounded-2xl border p-4 text-left ${speed === value ? 'border-teal bg-teal/10' : 'border-card2 bg-card'}`}
+            className={`rounded-2xl border p-4 text-left ${speed === value ? 'border-teal bg-teal/10' : 'border-card2 bg-card shadow-sm'}`}
           >
             <p className="font-semibold">{label}</p>
             <p className="text-xs text-muted">{sub}</p>
@@ -155,15 +182,13 @@ export default function Abroad() {
       </div>
 
       {quote && (
-        <section className="rounded-2xl bg-card p-4 text-sm">
+        <section className="rounded-2xl bg-card p-4 text-sm shadow-sm">
           <Row label="Fee" value={inr(quote.fee)} />
           <Row label="Total from wallet" value={inr(quote.totalDebit)} bold />
           <Row label="Arrives" value={quote.estimatedDelivery} />
         </section>
       )}
-      {quote && !canContinue && (
-        <p className="text-sm text-red-300">Not enough balance ({inr(user.balance)})</p>
-      )}
+      {quote && !canContinue && <p className="text-sm text-red-400">Not enough balance ({inr(user.balance)})</p>}
 
       <button
         disabled={!canContinue}

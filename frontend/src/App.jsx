@@ -14,6 +14,8 @@ import MyQR from './pages/MyQR'
 import Scan from './pages/Scan'
 import KiteAIWidget from './components/KiteAIWidget'
 import BottomNav from './components/BottomNav'
+import Banks from './pages/Banks'
+import AutoPay from './pages/AutoPay'
 
 initTheme() // 🌅🌌 apply Day/Night sky before the first screen paints
 
@@ -43,6 +45,8 @@ export default function App() {
         <Route path="/me" element={<Protected><Profile /></Protected>} />
         <Route path="/my-qr" element={<Protected><MyQR /></Protected>} />
         <Route path="/scan" element={<Protected><Scan /></Protected>} />
+        <Route path="/banks" element={<Protected><Banks /></Protected>} />
+        <Route path="/autopay" element={<Protected><AutoPay /></Protected>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       {showNav && <BottomNav />}
