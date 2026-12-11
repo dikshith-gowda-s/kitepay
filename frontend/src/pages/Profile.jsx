@@ -8,6 +8,7 @@ import { useAuth } from '../AuthContext'
 import { isSoundOn, setSoundOn, playPaymentSuccess } from '../sounds'
 import { useTheme } from '../theme'
 import Kite from '../components/Kite'
+import SecuritySection from '../components/SecuritySection'
 
 function MenuRow({ to, icon: Icon, title, sub, onClick, right }) {
   const inner = (
@@ -85,6 +86,7 @@ export default function Profile() {
         <MenuRow to="/my-qr" icon={QrCode} title="My QR" sub="Get paid by scan" />
       </Section>
 
+            <SecuritySection />
       <Section title="Preferences">
         <div className="px-4 py-3.5">
           <p className="font-medium">Appearance</p>

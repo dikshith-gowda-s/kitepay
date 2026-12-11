@@ -1,8 +1,15 @@
-// 🔐 Adds the KitePay PIN to every payment request, and asks again if it was wrong.
+// 🔐 Adds the approval (fingerprint or PIN) to every payment request, and asks again if the PIN was wrong.
 import api from './api'
 
-const HEADER = 'X-KitePay-Pin'
-const PROTECTED = [/\/payments\/send$/, /\/international\/send$/, /\/autopay$/, /\/autopay\/\d+\/run$/]
+const PIN = 'X-KitePay-Pin'
+const PASSKEY = 'X-KitePay-Passkey'
+const PROTECTED = [
+  /\/payments\/send$/,
+  /\/international\/send$/,
+  /\/autopay$/,
+  /\/autopay\/\d+\/run$/,
+  /\/passkeys\/register$/,
+]
 
 let prompt = null // set by <PinGate />
 
@@ -29,16 +36,29 @@ function details(cfg) {
     amount: d?.amount,
     to: d?.toKitepayId ?? (d?.toCurrency ? `${d.recipientName || 'recipient'} (${d.toCurrency})` : null),
     autopay: /\/autopay$/.test(cfg.url ?? ''),
+    addingPasskey: /\/passkeys\/register$/.test(cfg.url ?? ''),
     error: cfg.__pinError,
   }
 }
 
+function setHeader(cfg, name, value) {
+  if (cfg.headers?.set) cfg.headers.set(name, value)
+  else cfg.headers[name] = value
+}
+
+function clearHeader(cfg, name) {
+  if (cfg.headers?.delete) cfg.headers.delete(name)
+  else delete cfg.headers[name]
+}
+
 api.interceptors.request.use(async (cfg) => {
   if (!isProtected(cfg) || !prompt) return cfg
-  const pin = await prompt(details(cfg))
-  if (!pin) throw new Error('Payment cancelled')
-  if (cfg.headers?.set) cfg.headers.set(HEADER, pin)
-  else cfg.headers[HEADER] = pin
+  const result = await prompt(details(cfg)) // { pin } or { passkey }
+  if (!result) throw new Error('Payment cancelled')
+  clearHeader(cfg, PIN)
+  clearHeader(cfg, PASSKEY)
+  if (result.passkey) setHeader(cfg, PASSKEY, result.passkey)
+  else setHeader(cfg, PIN, result.pin)
   return cfg
 })
 
@@ -47,9 +67,9 @@ api.interceptors.response.use(
   (error) => {
     const cfg = error.config
     const msg = error.response?.data?.message ?? error.response?.data?.error ?? ''
-    if (cfg && isProtected(cfg) && error.response?.status === 403 && /PIN/i.test(msg)) {
+    if (cfg && isProtected(cfg) && error.response?.status === 403 && /PIN|Fingerprint/i.test(msg)) {
       cfg.__pinError = msg
-      return api(cfg) // show the PIN pad again, with the error
+      return api(cfg) // show the pad again, with the error
     }
     return Promise.reject(error)
   }
