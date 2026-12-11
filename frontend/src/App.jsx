@@ -12,20 +12,20 @@ import KiteAI from './pages/KiteAI'
 import Profile from './pages/Profile'
 import MyQR from './pages/MyQR'
 import Scan from './pages/Scan'
-import KiteAIWidget from './components/KiteAIWidget'
-import BottomNav from './components/BottomNav'
 import Banks from './pages/Banks'
 import AutoPay from './pages/AutoPay'
 import Receipt from './pages/Receipt'
 import Verify from './pages/Verify'
 import KiteStrings from './pages/KiteStrings'
 import SnapSplit from './pages/SnapSplit'
+import News from './pages/News'
+import KiteAIWidget from './components/KiteAIWidget'
+import BottomNav from './components/BottomNav'
 import PinGate from './components/PinGate'
-
 
 initTheme() // 🌅🌌 apply Day/Night sky before the first screen paints
 
-const NAV_ON = ['/', '/history', '/me']
+const NAV_ON = ['/', '/history', '/me', '/news']
 
 function Protected({ children }) {
   const { user, loading } = useAuth()
@@ -57,11 +57,12 @@ export default function App() {
         <Route path="/verify" element={<Protected><Verify /></Protected>} />
         <Route path="/strings" element={<Protected><KiteStrings /></Protected>} />
         <Route path="/split" element={<Protected><SnapSplit /></Protected>} />
+        <Route path="/news" element={<Protected><News /></Protected>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       {showNav && <BottomNav />}
       <KiteAIWidget />
-            <PinGate />
+      <PinGate />
     </div>
   )
 }

@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom'
-import { Home, Wallet, ScanLine, Sparkles, User } from 'lucide-react'
+import { Home, Wallet, ScanLine, Sparkles, Newspaper } from 'lucide-react'
 
 function Item({ to, label, icon: Icon, end }) {
   return (
@@ -29,7 +29,7 @@ export default function BottomNav() {
           <span className="mt-1.5">Scan</span>
         </NavLink>
         <Item to="/ai" label="KiteAI" icon={Sparkles} />
-        <Item to="/me" label="You" icon={User} />
+        <Item to="/news" label="News" icon={Newspaper} />
       </div>
     </nav>
   )
