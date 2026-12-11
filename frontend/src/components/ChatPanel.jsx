@@ -97,7 +97,7 @@ function ActionExtras({ action, navigate }) {
   return null
 }
 
-export default function ChatPanel() {
+export default function ChatPanel({ initialMessage }) {
   const navigate = useNavigate()
   const scrollRef = useRef(null)
   const [input, setInput] = useState('')
@@ -115,7 +115,14 @@ export default function ChatPanel() {
     const el = scrollRef.current
     if (el) el.scrollTop = el.scrollHeight
   }, [messages, busy])
-
+  // If we arrived with a question (from the Home AI bar or "Your crew"), send it once
+  const sentInitial = useRef(false)
+  useEffect(() => {
+    if (initialMessage && !sentInitial.current) {
+      sentInitial.current = true
+      send(initialMessage)
+    }
+  }, [initialMessage])
   async function send(text) {
     const message = (text ?? input).trim()
     if (!message || busy) return

@@ -1,19 +1,17 @@
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ChevronLeft, Sparkles } from 'lucide-react'
 import ChatPanel from '../components/ChatPanel'
 
 export default function KiteAI() {
   const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const q = params.get('q') ?? ''
 
   return (
-    <div className="h-screen bg-ink text-white">
+    <div className="h-screen bg-page text-white">
       <div className="mx-auto flex h-full max-w-md flex-col">
         <header className="flex items-center gap-3 px-4 py-5">
-          <button
-            onClick={() => navigate('/')}
-            aria-label="Back"
-            className="rounded-full p-1 text-muted hover:bg-card hover:text-white"
-          >
+          <button onClick={() => navigate('/')} aria-label="Back" className="rounded-full p-1 text-muted hover:bg-card hover:text-white">
             <ChevronLeft size={26} />
           </button>
           <div className="grid h-10 w-10 place-items-center rounded-full bg-teal text-ink">
@@ -27,7 +25,7 @@ export default function KiteAI() {
           </div>
         </header>
         <div className="min-h-0 flex-1">
-          <ChatPanel />
+          <ChatPanel key={q} initialMessage={q} />
         </div>
       </div>
     </div>

@@ -3,7 +3,9 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { Sparkles, Maximize2, X } from 'lucide-react'
 import ChatPanel from './ChatPanel'
 
-const HIDDEN_ON = ['/login', '/signup', '/ai']
+// Pages where the floating bubble is hidden
+// (Home and You have the bottom nav + AI bar; /ai is the full chat already)
+const HIDDEN_ON = ['/login', '/signup', '/ai', '/', '/me', '/scan', '/my-qr','/history']
 
 export default function KiteAIWidget() {
   const [open, setOpen] = useState(false)
@@ -23,7 +25,7 @@ export default function KiteAIWidget() {
       <div
         role="dialog"
         aria-label="KiteAI assistant"
-        className={`fixed inset-0 z-50 flex flex-col overflow-hidden bg-ink text-white shadow-2xl transition-all duration-200
+        className={`fixed inset-0 z-50 flex flex-col overflow-hidden bg-page text-white shadow-2xl transition-all duration-200
           sm:inset-auto sm:bottom-24 sm:right-6 sm:h-[600px] sm:max-h-[calc(100vh-8rem)] sm:w-[380px] sm:rounded-3xl sm:border sm:border-card2
           ${open ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'}`}
       >
@@ -72,7 +74,7 @@ export default function KiteAIWidget() {
       >
         {open ? <X size={26} /> : <Sparkles size={26} />}
         {!open && (
-          <span className="absolute -right-0.5 -top-0.5 h-3.5 w-3.5 rounded-full border-2 border-ink bg-kite" />
+          <span className="absolute -right-0.5 -top-0.5 h-3.5 w-3.5 rounded-full border-2 border-page bg-kite" />
         )}
       </button>
     </>

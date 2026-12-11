@@ -1,5 +1,6 @@
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from './AuthContext'
+import { initTheme } from './theme'
 import Login from './pages/Login'
 import Signup from './pages/Signup'
 import Home from './pages/Home'
@@ -8,7 +9,15 @@ import Abroad from './pages/Abroad'
 import Track from './pages/Track'
 import History from './pages/History'
 import KiteAI from './pages/KiteAI'
+import Profile from './pages/Profile'
+import MyQR from './pages/MyQR'
+import Scan from './pages/Scan'
 import KiteAIWidget from './components/KiteAIWidget'
+import BottomNav from './components/BottomNav'
+
+initTheme() // 🌅🌌 apply Day/Night sky before the first screen paints
+
+const NAV_ON = ['/', '/history', '/me']
 
 function Protected({ children }) {
   const { user, loading } = useAuth()
@@ -17,8 +26,11 @@ function Protected({ children }) {
 }
 
 export default function App() {
+  const { pathname } = useLocation()
+  const showNav = NAV_ON.includes(pathname)
+
   return (
-    <div className="mx-auto min-h-screen max-w-md">
+    <div className={`mx-auto min-h-screen max-w-md ${showNav ? 'pb-28' : ''}`}>
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
@@ -28,9 +40,13 @@ export default function App() {
         <Route path="/track/:ref" element={<Protected><Track /></Protected>} />
         <Route path="/history" element={<Protected><History /></Protected>} />
         <Route path="/ai" element={<Protected><KiteAI /></Protected>} />
+        <Route path="/me" element={<Protected><Profile /></Protected>} />
+        <Route path="/my-qr" element={<Protected><MyQR /></Protected>} />
+        <Route path="/scan" element={<Protected><Scan /></Protected>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-                <KiteAIWidget />
+      {showNav && <BottomNav />}
+      <KiteAIWidget />
     </div>
   )
 }
