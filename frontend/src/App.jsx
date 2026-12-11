@@ -18,7 +18,9 @@ import Banks from './pages/Banks'
 import AutoPay from './pages/AutoPay'
 import Receipt from './pages/Receipt'
 import Verify from './pages/Verify'
+import KiteStrings from './pages/KiteStrings'
 import PinGate from './components/PinGate'
+
 
 initTheme() // 🌅🌌 apply Day/Night sky before the first screen paints
 
@@ -52,6 +54,7 @@ export default function App() {
         <Route path="/autopay" element={<Protected><AutoPay /></Protected>} />
         <Route path="/receipt/:ref" element={<Protected><Receipt /></Protected>} />
         <Route path="/verify" element={<Protected><Verify /></Protected>} />
+        <Route path="/strings" element={<Protected><KiteStrings /></Protected>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       {showNav && <BottomNav />}

@@ -196,6 +196,7 @@ export default function Home() {
         <div className="divide-y divide-card2 overflow-hidden rounded-2xl bg-card shadow-sm">
           <ListRow icon={History} label="See transaction history" to="/history" />
           <ListRow icon={Landmark} label="Check balance" onClick={checkBalance} />
+         <ListRow icon={Sparkles} label="Kite Strings · program your money" to="/strings" />
           <ListRow icon={Sparkles} label="Talk to KiteAI" to="/ai" />
         </div>
       </section>
